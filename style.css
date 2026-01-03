@@ -1,0 +1,265 @@
+/* ==========================================================================
+   STYLES GÉNÉRAUX & POLICES
+   ========================================================================== */
+body {
+    font-family: 'Roboto', sans-serif;
+}
+
+.font-comic {
+    font-family: 'Bangers', cursive;
+    letter-spacing: 1px;
+}
+
+/* Motif de points (Halftone) générique pour le style BD */
+.pattern-dots {
+    background-image: radial-gradient(circle, black 2px, transparent 2px);
+    background-size: 2px 2px;
+}
+
+/* Animation douce pour les cartes */
+.comic-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   FOND DE PAGE : Texture "Vieux Papier"
+   ========================================================================== */
+.body-texture-papier {
+    position: relative;
+    /* Couleur de base (jaune pâle) si l'image ne charge pas */
+    background-color: #FFFBEB; 
+    overflow-x: hidden;
+}
+
+.body-texture-papier::before {
+    content: "";
+    position: fixed; /* Reste fixe au scroll */
+    top: 0; left: 0; 
+    width: 100%; height: 100%;
+    z-index: -2; /* Tout au fond */
+    background-image: url('images/paper-texture.jpg'); 
+    
+    background-repeat: repeat;
+    background-position: center;
+    opacity: 0.35; /* Transparence pour que le texte reste lisible */
+    pointer-events: none;
+    mix-blend-mode: multiply; /* Incruste la texture dans le jaune */
+}
+
+/* ==========================================================================
+   HEADER : Trame & Design
+   ========================================================================== */
+
+/* Trame à points (Halftone) spécifique pour le bandeau bleu */
+.bg-comic-pattern {
+    background-image: radial-gradient(circle, white 1.25px, transparent 1.3px); 
+    /* Espacement plus large pour l'effet BD */
+    background-size: 7px 7px; 
+}
+
+
+/* Le conteneur principal du header */
+.site-header {
+    position: relative;
+    overflow: hidden; /* Coupe les éléments qui dépassent */
+}
+
+/* ==========================================================================
+   HEADER : Les Personnages en arrière-plan
+   ========================================================================== */
+
+/* Le grand conteneur qui recouvre le header */
+.characters-container {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    justify-content: space-between; /* Pousse les groupes à Gauche et à Droite */
+    align-items: flex-end;
+    pointer-events: none; /* Permet de cliquer à travers sur le menu */
+    z-index: 0;
+    padding-bottom: 5px;
+    padding-left: 20px;
+    padding-right: 20px;
+    box-sizing: border-box;
+}
+
+/* Les groupes de personnages (Gauche et Droite) */
+.characters-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 15px; /* Espace entre les personnages */
+    height: 100%; /* IMPORTANT : Corrige le bug des personnages géants */
+}
+
+/* Le style de chaque image de personnage */
+.character {
+    max-height: 85%; /* Hauteur max par rapport au header */
+    width: auto;     /* Largeur auto pour garder les proportions */
+    
+    /* Style visuel "Rétro" */
+    opacity: 0.95;    /* Un peu transparent */
+    filter: grayscale(10%) sepia(10%) contrast(1.2); /* Effet vieillot */
+    transition: all 0.3s ease;
+}
+
+/* ==========================================================================
+   INTERACTIVITÉ : Recherche & Boutons (Style Comics)
+   ========================================================================== */
+
+/* Effet quand on clique dans la barre de recherche */
+#searchInput:focus {
+    background-color: #fef08a; /* Jaune vif (yellow-200) */
+    color: black;
+    transform: rotate(-1deg) scale(1.01); /* Petite rotation dynamique */
+    box-shadow: 4px 4px 0px 0px #000000; /* Ombre dure noire */
+    border-color: black;
+}
+
+/* Effet sur le bouton de tri au survol */
+#sortBtn:hover {
+    background-color: #fca5a5; /* Rouge clair */
+    transform: rotate(5deg); /* Rotation fun */
+}
+/* Titre style Comics : Contour + Ombre 3D */
+.comic-title-stroke {
+    color: white;
+    /* 1. Le contour noir autour de chaque lettre */
+    -webkit-text-stroke: 2.5px black; 
+    
+    /* 2. L'ombre portée dure pour l'effet 3D */
+    text-shadow: 5px 5px 0 #000;
+    
+    /* Petite astuce pour que le contour soit bien net */
+    paint-order: stroke fill;
+}
+/* ==========================================================================
+   MODE IMPRESSION : FORMAT POSTER A4 (CENTRAGE PARFAIT)
+   ========================================================================== */
+@media print {
+    /* 1. Reset total de la page */
+    @page {
+        size: A4 portrait;
+        margin: 0; /* On gère les marges nous-mêmes */
+    }
+
+    /* 2. On cache tout sauf le contenu */
+    body * {
+        visibility: hidden; /* Cache tout par défaut */
+    }
+
+    /* On réactive la visibilité uniquement pour les cartes et leur contenu */
+    #mainContainer, #mainContainer * {
+        visibility: visible;
+    }
+
+    /* On cache spécifiquement les éléments gênants */
+    header, footer, .input-comic, #sortBtn, .characters-container, .date-badge, .absolute {
+        display: none !important;
+    }
+
+    /* 3. Le Conteneur Principal */
+    body, #mainContainer {
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: visible !important;
+    }
+
+    /* 4. La structure de la "Page" (Le conteneur de la carte) */
+    .group {
+        position: relative;
+        display: flex !important;
+        justify-content: center;
+        align-items: center;
+        
+        /* C'est ICI la magie : Chaque groupe fait la taille exacte d'une feuille A4 */
+        width: 100vw !important;
+        height: 100vh !important;
+        
+        page-break-after: always !important;
+        break-after: page !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box;
+    }
+
+    /* 5. La Carte Elle-même (Le cadre noir) */
+    .comic-card {
+        /* On laisse 1.5cm de marge blanche autour de la carte */
+        width: 18cm !important; 
+        height: 26cm !important; 
+        
+        /* Style Comics renforcé */
+        border: 6px solid black !important;
+        background-color: white !important;
+        display: flex !important;
+        flex-direction: column !important;
+        
+        /* Force l'impression des couleurs de fond/images */
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* 6. L'Image (Partie Haute) */
+    .comic-card > div:first-child {
+        /* L'image prend 45% de la hauteur de la carte */
+        height: 45% !important; 
+        border-bottom: 6px solid black !important;
+        flex-shrink: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    /* Correction de l'image pour qu'elle soit belle */
+    .comic-card img {
+        object-fit: cover !important;
+        object-position: center top !important; /* On cadre sur le haut (les visages) */
+        width: 100% !important;
+        height: 100% !important;
+        filter: contrast(1.2) saturate(1.3) !important; /* Couleurs vives à l'impression */
+    }
+
+    /* 7. Le Texte (Partie Basse) */
+    .comic-card .p-6 {
+        flex-grow: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important; /* Répartit l'espace */
+        padding: 30px !important; /* Marges internes confortables */
+    }
+
+    /* Titre */
+    .comic-card h2 {
+        font-size: 28pt !important;
+        line-height: 1.1 !important;
+        text-align: center !important;
+        text-transform: uppercase !important;
+        margin-bottom: 20px !important;
+        color: black !important;
+    }
+
+    /* Badge Acteur */
+    .comic-card .inline-flex {
+        transform: scale(1.5);
+        align-self: center !important;
+        margin-bottom: 30px !important;
+        background-color: #dbeafe !important; /* Fond bleu clair forcé */
+        border: 2px solid black !important;
+    }
+
+    /* Description */
+    .comic-card p {
+        font-size: 16pt !important;
+        line-height: 1.4 !important;
+        text-align: justify !important;
+        font-weight: 500 !important;
+    }
+
+    /* On cache les éléments parasites */
+    .hidden.md\:block, .space-y-16 > div > div:last-child {
+        display: none !important;
+    }
+}
